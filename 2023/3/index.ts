@@ -42,18 +42,25 @@ class Map {
       this.map
         .map(line => line.join('')
           .replace(/[^0-9\.]/g, (match) => chalk.yellow.bold(match))
-          .replace(/\./g, (match) => chalk.gray(match)))
+          .replace(/\./g, (match) => chalk.gray(match))
+        )
       .join('\n')
     );
   }
 
   searchSymbol(x: number, y: number) {
     // search around a position for symbols
-    for (let yi = Math.max(y - 1, 0); yi <= Math.min(y + 1, this.height - 1); yi++) {
-      for (let xi = Math.max(x - 1, 0); xi <= Math.min(x + 1, this.width - 1); xi++) {
+    let maxY = Math.min(y + 1, this.height - 1);
+    let maxX = Math.min(x + 1, this.width - 1);
+    // console.log('search symbol', x, y);
+    for (let yi = Math.max(y - 1, 0); yi <= maxY; yi++) {
+      for (let xi = Math.max(x - 1, 0); xi <= maxX; xi++) {
         if (xi === x && yi === y) continue;
 
         const s = this.get(xi, yi);
+        if (isNumber(s)) { // extend search area if there's a digit to the right
+          maxX = Math.min(x + 1, this.width - 1);
+        }
         if (isSymbol(s)) return s;
       }
     }
@@ -61,17 +68,33 @@ class Map {
   }
 
   findPartNumbers() {
+    const numbersWithoutSymbols:number[] = [];
+    const numbers:number[] = [];
+    let cur = '';
+    let symbolFound = false;
     for(let y = 0; y < this.height; y++) {
       for(let x = 0; x < this.width; x++) {
         const s = this.get(x, y);
         if (isNumber(s)) {
+          cur += s;
           const symbol = this.searchSymbol(x, y);
           if (symbol) {
-            console.log('symbol found', x, y, s);
+            symbolFound = true;
+            // console.log('symbol found', x, y, s);
           }
+        } else if (cur) {
+          if (!symbolFound) {
+            numbersWithoutSymbols.push(parseInt(cur));
+          } else {
+            numbers.push(parseInt(cur));
+          }
+          symbolFound = false;
+          cur = '';
         }
       }
     }
+
+    return numbers;
   }
 }
 
@@ -83,8 +106,11 @@ async function main(filename: string) {
 
   const map = new Map(input);
 
-  map.findPartNumbers();
+  const numbers = map.findPartNumbers();
+
   map.draw();
+  console.log('%d part numbers found', numbers.length);;
+  console.log('%d sum of all numbers', numbers.reduce((a, b) => a + b, 0));
 }
 
 const INPUT_FILENAME = process.argv.pop() || 'input.txt';
