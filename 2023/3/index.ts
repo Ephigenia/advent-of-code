@@ -14,6 +14,10 @@ function isNumber(str: string) {
   return str.match(/\d/);
 }
 
+function isGear(str: string) {
+  return str === '*';
+}
+
 class Map {
   // position of symbols, x, y
   symbols: [number, number][] = [];
@@ -41,14 +45,15 @@ class Map {
     console.log(
       this.map
         .map(line => line.join('')
-          .replace(/[^0-9\.]/g, (match) => chalk.yellow.bold(match))
+          // .replace(/[^0-9\.]/g, (match) => chalk.yellow.bold(match))
+          .replace(/\*/g, (match) => chalk.yellow.bold(match))
           .replace(/\./g, (match) => chalk.gray(match))
         )
       .join('\n')
     );
   }
 
-  searchSymbol(x: number, y: number) {
+  searchSymbol(x: number, y: number, symbolRegexp?: RegExp) {
     // search around a position for symbols
     let maxY = Math.min(y + 1, this.height - 1);
     let maxX = Math.min(x + 1, this.width - 1);
@@ -61,10 +66,22 @@ class Map {
         if (isNumber(s)) { // extend search area if there's a digit to the right
           maxX = Math.min(x + 1, this.width - 1);
         }
+        if (symbolRegexp && symbolRegexp.exec(s)) return s;
         if (isSymbol(s)) return s;
       }
     }
     return null;
+  }
+
+  findGears() {
+    for(let y = 0; y < this.height; y++) {
+      for(let x = 0; x < this.width; x++) {
+        const s = this.get(x, y);
+        if (isGear(s)) {
+          console.log('gear found', x, y);
+        }
+      }
+    }
   }
 
   findPartNumbers() {
@@ -72,6 +89,7 @@ class Map {
     const numbers:number[] = [];
     let cur = '';
     let symbolFound = false;
+    let gears = [];
     for(let y = 0; y < this.height; y++) {
       for(let x = 0; x < this.width; x++) {
         const s = this.get(x, y);
@@ -107,8 +125,9 @@ async function main(filename: string) {
   const map = new Map(input);
 
   const numbers = map.findPartNumbers();
-
+  const gears = map.findGears();
   map.draw();
+
   console.log('%d part numbers found', numbers.length);;
   console.log('%d sum of all numbers', numbers.reduce((a, b) => a + b, 0));
 }
