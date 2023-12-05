@@ -89,7 +89,6 @@ class Map {
     const numbers:number[] = [];
     let cur = '';
     let symbolFound = false;
-    let gears = [];
     for(let y = 0; y < this.height; y++) {
       for(let x = 0; x < this.width; x++) {
         const s = this.get(x, y);
@@ -98,7 +97,6 @@ class Map {
           const symbol = this.searchSymbol(x, y);
           if (symbol) {
             symbolFound = true;
-            // console.log('symbol found', x, y, s);
           }
         } else if (cur) {
           if (!symbolFound) {
