@@ -6,8 +6,9 @@ init:
 	@$(GO) mod download
 	@$(GO) mod tidy
 
+# make run DAY=02 ARGS="input.txt"
 run:
-	cd $(DAY) && $(GO) run main.go $(ARGS)
+	@cd $(DAY) && $(GO) run main.go $(ARGS)
 
 test:
 	cd lib && $(GO) test -v ./... $(ARGS)
